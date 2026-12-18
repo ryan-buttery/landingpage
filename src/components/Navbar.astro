@@ -14,7 +14,7 @@ const { links, socialLinks, webApps, admin } = content.nav;
         </a>
 
         <!-- Desktop section links -->
-        <div class="hidden items-center gap-1 md:flex">
+        <div class="hidden items-center gap-1 lg:flex">
           {links.map((link) => (
             <a
               href={link.href}
@@ -27,7 +27,7 @@ const { links, socialLinks, webApps, admin } = content.nav;
       </div>
 
       <!-- Right side: social links + dropdowns (desktop) -->
-      <div class="hidden items-center gap-2 md:flex">
+      <div class="hidden items-center gap-2 lg:flex">
         <!-- Social links -->
         {socialLinks.map((link) => (
           <a
@@ -43,19 +43,18 @@ const { links, socialLinks, webApps, admin } = content.nav;
         <span class="mx-1 h-5 w-px bg-white/20"></span>
 
         <!-- Web Apps dropdown -->
-        <div class="relative">
-          <button
-            data-dropdown="web-apps"
-            class="rounded px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+        <details name="navbar" class="relative">
+          <summary
+            class="block cursor-pointer rounded px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
           >
             Web Apps
             <svg class="ml-1 inline h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
-          </button>
+          </summary>
           <div
             id="dropdown-web-apps"
-            class="absolute right-0 z-50 mt-2 hidden w-72 rounded-md bg-white py-2 shadow-lg ring-1 ring-navy/10"
+            class="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-md bg-white py-2 shadow-lg ring-1 ring-navy/10"
           >
             {webApps.map((app) => (
               <a href={app.href} class="block px-4 py-2 text-sm text-navy hover:bg-navy hover:text-white">
@@ -63,22 +62,21 @@ const { links, socialLinks, webApps, admin } = content.nav;
               </a>
             ))}
           </div>
-        </div>
+        </details>
 
         <!-- Admin dropdown -->
-        <div class="relative">
-          <button
-            data-dropdown="admin"
-            class="rounded px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
+        <details name="navbar" class="relative">
+          <summary
+            class="block cursor-pointer rounded px-3 py-2 text-sm font-medium transition-colors hover:bg-white/10"
           >
             Admin
             <svg class="ml-1 inline h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
-          </button>
+          </summary>
           <div
             id="dropdown-admin"
-            class="absolute right-0 z-50 mt-2 hidden w-72 rounded-md bg-white py-2 shadow-lg ring-1 ring-navy/10"
+            class="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-md bg-white py-2 shadow-lg ring-1 ring-navy/10"
           >
             <p class="bg-navy px-4 py-1 text-center text-sm font-semibold text-white">Management Consoles</p>
             {admin.management.map((item) => (
@@ -93,13 +91,13 @@ const { links, socialLinks, webApps, admin } = content.nav;
               </a>
             ))}
           </div>
-        </div>
+        </details>
       </div>
 
       <!-- Mobile menu button -->
       <button
-        id="mobile-menu-btn"
-        class="rounded p-2 text-white hover:bg-white/10 md:hidden"
+        popovertarget="mobile-menu"
+        class="cursor-pointer rounded p-2 text-white hover:bg-white/10 lg:hidden"
         aria-label="Toggle navigation"
       >
         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -110,10 +108,14 @@ const { links, socialLinks, webApps, admin } = content.nav;
   </div>
 
   <!-- Mobile menu -->
-  <div id="mobile-menu" class="hidden border-t border-white/10 md:hidden">
+  <div
+    id="mobile-menu"
+    popover="auto"
+    class="fixed inset-x-0 top-16 bottom-auto m-0 max-h-[calc(100dvh-4rem)] w-full overflow-y-auto border-t border-white/10 bg-navy text-white lg:hidden"
+  >
     <div class="space-y-1 px-4 py-3">
       {links.map((link) => (
-        <a href={link.href} class="mobile-nav-link block rounded px-3 py-2 text-sm hover:bg-white/10">
+        <a href={link.href} class="block rounded px-3 py-2 text-sm hover:bg-white/10">
           {link.label}
         </a>
       ))}
@@ -140,45 +142,26 @@ const { links, socialLinks, webApps, admin } = content.nav;
 </nav>
 
 <script>
-  // Mobile menu toggle
-  const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
-  mobileBtn?.addEventListener('click', () => mobileMenu?.classList.toggle('hidden'));
-
-  // Close mobile menu when a section link is tapped
-  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-    link.addEventListener('click', () => mobileMenu?.classList.add('hidden'));
-  });
-
-  // Click-to-open dropdowns
-  document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    const trigger = target.closest('[data-dropdown]') as HTMLElement | null;
-    const allPanels = document.querySelectorAll('[id^="dropdown-"]');
-
-    if (trigger) {
-      const panelId = 'dropdown-' + trigger.dataset.dropdown;
-      const panel = document.getElementById(panelId);
-      const wasOpen = panel && !panel.classList.contains('hidden');
-
-      // Close all panels
-      allPanels.forEach((p) => p.classList.add('hidden'));
-
-      // Toggle the clicked one
-      if (!wasOpen && panel) panel.classList.remove('hidden');
-      return;
-    }
-
-    // Click outside — close all
-    if (!target.closest('[id^="dropdown-"]')) {
-      allPanels.forEach((p) => p.classList.add('hidden'));
+  mobileMenu?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) {
+      mobileMenu.hidePopover();
     }
   });
 
-  // Escape key closes dropdowns
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('[id^="dropdown-"]').forEach((p) => p.classList.add('hidden'));
+  document.addEventListener('click', (event) => {
+    const open = document.querySelector<HTMLDetailsElement>('details[name="navbar"][open]');
+    if (open && event.target instanceof Node && !open.contains(event.target)) {
+      open.open = false;
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = document.querySelector<HTMLDetailsElement>('details[name="navbar"][open]');
+    if (open) {
+      open.open = false;
+      open.querySelector('summary')?.focus();
     }
   });
 </script>

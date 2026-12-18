@@ -11,10 +11,10 @@ const { heading, subtitle, cta } = content.hero;
 >
   <div class="mx-auto max-w-3xl px-4 py-24 md:py-32">
     <h1 class="text-5xl font-bold md:text-7xl">
-      <span id="typed-heading" class="inline-block"></span>
-      <span id="typed-cursor" class="inline-block w-[3px] animate-blink bg-white align-middle md:h-16 h-10"></span>
+      <span id="typed-heading" class="inline-block">{heading}</span>
+      <span id="typed-cursor" class="hidden w-[3px] animate-blink bg-white align-middle md:h-16 h-10"></span>
     </h1>
-    <div id="hero-content" class="opacity-0 transition-opacity duration-700">
+    <div id="hero-content" class="transition-opacity duration-700">
       <p class="mx-auto mt-6 max-w-2xl text-lg md:text-xl">{subtitle}</p>
       <hr class="mx-auto my-8 w-24 border-white/40" />
       <h2 class="text-2xl font-semibold">{cta.text}</h2>
@@ -32,6 +32,9 @@ const { heading, subtitle, cta } = content.hero;
   const el = document.getElementById('typed-heading');
   const cursor = document.getElementById('typed-cursor');
   const heroContent = document.getElementById('hero-content');
+  el.textContent = '';
+  cursor.classList.replace('hidden', 'inline-block');
+  heroContent.classList.add('opacity-0');
   let i = 0;
 
   function type() {
@@ -43,7 +46,7 @@ const { heading, subtitle, cta } = content.hero;
       // Typing done — fade in the rest and stop cursor blinking
       setTimeout(() => {
         heroContent?.classList.remove('opacity-0');
-        cursor?.classList.add('opacity-0');
+        cursor.classList.replace('inline-block', 'hidden');
       }, 400);
     }
   }
